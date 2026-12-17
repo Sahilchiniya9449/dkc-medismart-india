@@ -1,189 +1,21 @@
-import { useMemo, useState } from 'react'
-import {
-  Activity, BarChart3, Boxes, ClipboardList, CreditCard, FileText,
-  LayoutDashboard, Menu, Package, Plus, Search, Settings, ShoppingCart,
-  Truck, Users, X, IndianRupee, CalendarClock, AlertTriangle
-} from 'lucide-react'
+import { useMemo, useState } from 'react';
+import { Activity, BarChart3, Bell, Boxes, ClipboardList, CreditCard, FileText, Home, Package, Plus, Printer, Search, Settings, ShoppingCart, Store, Trash2, Truck, Users, Wallet, X } from 'lucide-react';
 
-type Page =
-  | 'Overview' | 'Billing' | 'Inventory' | 'Purchases' | 'Products'
-  | 'Suppliers' | 'Customers' | 'Expenses' | 'Reports' | 'Settings'
-
-const navigation: { label: Page; icon: typeof LayoutDashboard }[] = [
-  { label: 'Overview', icon: LayoutDashboard },
-  { label: 'Billing', icon: ShoppingCart },
-  { label: 'Inventory', icon: Boxes },
-  { label: 'Purchases', icon: ClipboardList },
-  { label: 'Products', icon: Package },
-  { label: 'Suppliers', icon: Truck },
-  { label: 'Customers', icon: Users },
-  { label: 'Expenses', icon: CreditCard },
-  { label: 'Reports', icon: BarChart3 },
-  { label: 'Settings', icon: Settings },
-]
-
-const descriptions: Record<Page, string> = {
-  Overview: 'Your store activity at a glance.',
-  Billing: 'Create a customer bill and record payment.',
-  Inventory: 'Monitor available stock and expiry dates.',
-  Purchases: 'Record stock received from suppliers.',
-  Products: 'Manage barcode and non-barcode medicines.',
-  Suppliers: 'Keep supplier details in one place.',
-  Customers: 'View and manage customer records.',
-  Expenses: 'Record day-to-day store expenses.',
-  Reports: 'Review sales, purchases and stock reports.',
-  Settings: 'Store profile and application preferences.',
+type Item = { id:number; name:string; company:string; batch:string; expiry:string; qty:number; rate:number; gst:number; discount:number };
+const nav = [{name:'Overview',icon:Home},{name:'Billing',icon:CreditCard},{name:'Inventory',icon:Boxes},{name:'Products',icon:Package},{name:'Purchases',icon:ShoppingCart},{name:'Suppliers',icon:Truck},{name:'Customers',icon:Users},{name:'Expenses',icon:Wallet},{name:'Reports',icon:BarChart3},{name:'Settings',icon:Settings},{name:'Super Admin',icon:Activity}];
+const blank = ():Item => ({id:Date.now()+Math.random(),name:'',company:'',batch:'',expiry:'',qty:1,rate:0,gst:5,discount:0});
+export default function App(){
+ const [page,setPage]=useState('Billing'); const [customer,setCustomer]=useState(''); const [mobile,setMobile]=useState(''); const [search,setSearch]=useState(''); const [items,setItems]=useState<Item[]>([blank()]); const [paid,setPaid]=useState(''); const [saved,setSaved]=useState(false);
+ const update=(id:number,key:keyof Item,value:string|number)=>setItems(old=>old.map(i=>i.id===id?{...i,[key]:value}:i));
+ const totals=useMemo(()=>{const subtotal=items.reduce((s,i)=>s+i.qty*i.rate,0);const discount=items.reduce((s,i)=>s+i.discount,0);const gst=items.reduce((s,i)=>s+Math.max(0,i.qty*i.rate-i.discount)*i.gst/100,0);return {subtotal,discount,gst,total:Math.max(0,subtotal-discount+gst)}},[items]);
+ const money=(n:number)=>'₹'+n.toFixed(2);
+ const add=()=>{setItems(old=>[...old,blank()]);setSaved(false)};
+ const remove=(id:number)=>setItems(old=>old.length>1?old.filter(i=>i.id!==id):[blank()]);
+ const valid=customer.trim() && items.every(i=>i.name.trim() && i.qty>0 && i.rate>=0);
+ const save=()=>{if(!valid){alert('ग्राहक का नाम और हर दवा का नाम भरें।');return;}setSaved(true);};
+ return <div className="shell"><aside className="sidebar"><div className="brand"><div className="logo">DKC</div><div><b>DKC MediSmart</b><small>INDIA · PHARMACY ERP</small></div></div><div className="store"><Store size={17}/><span><b>SAHIL MEDICOS</b><small>Store Owner Panel</small></span></div><label className="navlabel">WORKSPACE</label>{nav.map(n=><button key={n.name} className={'nav '+(page===n.name?'active':'')} onClick={()=>setPage(n.name)}><n.icon size={18}/>{n.name}</button>)}<div className="sidefoot">Starter workspace<br/>DKC MediSmart India</div></aside><main className="main"><header><div><div className="crumb">SAHIL MEDICOS / {page.toUpperCase()}</div><h1>{page}</h1><p>{page==='Billing'?'Create a customer bill and record payment':'Your store activity at a glance'}</p></div><div className="headerRight"><span className="status"><i/> Demo interface</span><button className="iconbtn" aria-label="Notifications"><Bell size={19}/></button></div></header>
+ {page==='Billing'?<><div className="notice"><b>Interface preview</b><span>This is a demo screen. Bills are not saved to a live database yet.</span></div><section className="panel"><div className="panelhead"><div><h2>Customer details</h2><p>Enter customer information for this bill</p></div><span className="tag">NEW BILL</span></div><div className="formgrid"><label>Customer name<input value={customer} onChange={e=>{setCustomer(e.target.value);setSaved(false)}} placeholder="Customer name"/></label><label>Mobile number<input value={mobile} onChange={e=>setMobile(e.target.value)} placeholder="10-digit mobile number" inputMode="numeric" maxLength={10}/></label><label className="wide">Search medicine / barcode<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Type medicine name or scan barcode (demo)"/></label></div></section>
+ <section className="panel"><div className="panelhead"><div><h2>Medicines in this bill</h2><p>Add multiple medicines, with separate batch and tax details</p></div><button className="primary small" onClick={add}><Plus size={16}/> Add Medicine</button></div><div className="items">{items.map((it,index)=><div className="medicine" key={it.id}><div className="medtop"><b>Medicine {index+1}</b><button className="remove" onClick={()=>remove(it.id)} title="Remove medicine"><Trash2 size={16}/></button></div><div className="medgrid"><label className="span2">Medicine name<input value={it.name} onChange={e=>update(it.id,'name',e.target.value)} placeholder="e.g. Paracetamol 500 mg"/></label><label>Company<input value={it.company} onChange={e=>update(it.id,'company',e.target.value)} placeholder="Company"/></label><label>Batch number<input value={it.batch} onChange={e=>update(it.id,'batch',e.target.value)} placeholder="Batch"/></label><label>Expiry<input type="month" value={it.expiry} onChange={e=>update(it.id,'expiry',e.target.value)}/></label><label>Quantity<input type="number" min="1" value={it.qty} onChange={e=>update(it.id,'qty',Math.max(1,Number(e.target.value)))}/></label><label>Rate (₹)<input type="number" min="0" step="0.01" value={it.rate} onChange={e=>update(it.id,'rate',Math.max(0,Number(e.target.value)))}/></label><label>GST (%)<select value={it.gst} onChange={e=>update(it.id,'gst',Number(e.target.value))}><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label><label>Discount (₹)<input type="number" min="0" step="0.01" value={it.discount} onChange={e=>update(it.id,'discount',Math.max(0,Number(e.target.value)))}/></label></div><div className="lineTotal"><span>Line total (incl. GST)</span><b>{money(Math.max(0,it.qty*it.rate-it.discount)*(1+it.gst/100))}</b></div></div>)}</div><button className="addline" onClick={add}><Plus size={17}/> Add another medicine</button></section>
+ <section className="bottomgrid"><div className="panel payment"><div className="panelhead"><div><h2>Payment details</h2><p>Record amount received</p></div></div><label>Payment received (₹)<input value={paid} onChange={e=>setPaid(e.target.value)} type="number" min="0" step="0.01" placeholder="Enter amount received"/></label><label>Payment mode<select><option>Cash</option><option>UPI</option><option>Card</option><option>Credit / Due</option></select></label><div className="due"><span>Balance due</span><b>{money(Math.max(0,totals.total-(Number(paid)||0)))}</b></div></div><div className="panel summary"><h2>Bill summary</h2><div><span>Subtotal</span><b>{money(totals.subtotal)}</b></div><div><span>Discount</span><b>− {money(totals.discount)}</b></div><div><span>GST</span><b>{money(totals.gst)}</b></div><div className="grand"><span>Grand total</span><b>{money(totals.total)}</b></div><button className="primary full" onClick={save}><FileText size={17}/> Save bill (demo)</button><button className="secondary full" onClick={()=>window.print()}><Printer size={17}/> Print preview</button>{saved&&<p className="success">Demo bill validated. Live database saving is not connected.</p>}</div></section></>:<section className="panel empty"><div className="emptyicon"><ClipboardList size={28}/></div><h2>{page} workspace</h2><p>This section is part of the starter interface. We can build it after Billing.</p><button className="secondary" onClick={()=>setPage('Billing')}>Open Billing</button></section>}
+ <footer>DKC.MediSmart India <span>· Demo interface · Live database not connected</span></footer></main></div>
 }
-
-function App() {
-  const [page, setPage] = useState<Page>('Overview')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [search, setSearch] = useState('')
-  const [notice, setNotice] = useState('')
-
-  const filteredNavigation = useMemo(
-    () => navigation.filter(item => item.label.toLowerCase().includes(search.toLowerCase())),
-    [search],
-  )
-
-  function openPage(nextPage: Page) {
-    setPage(nextPage)
-    setMenuOpen(false)
-    setNotice('')
-  }
-
-  return (
-    <div className="app-shell">
-      {menuOpen && <button className="scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
-        <div className="brand-row">
-          <div className="brand-mark">DKC</div>
-          <div className="brand-name"><strong>MediSmart</strong><span>INDIA</span></div>
-          <button className="icon-button mobile-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={19} /></button>
-        </div>
-
-        <div className="store-card">
-          <span className="store-dot" />
-          <div><strong>SAHIL MEDICOS</strong><small>Store Owner Panel</small></div>
-        </div>
-
-        <label className="nav-search">
-          <Search size={16} />
-          <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search menu" />
-        </label>
-
-        <p className="nav-heading">WORKSPACE</p>
-        <nav className="nav-list">
-          {filteredNavigation.map(item => {
-            const Icon = item.icon
-            return (
-              <button key={item.label} className={`nav-item ${page === item.label ? 'active' : ''}`} onClick={() => openPage(item.label)}>
-                <Icon size={18} /><span>{item.label}</span>
-              </button>
-            )
-          })}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="plan-card"><span className="plan-dot" /><div><strong>Starter workspace</strong><small>Interface preview</small></div></div>
-          <small className="version">DKC.MediSmart India · v0.2</small>
-        </div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar">
-          <button className="icon-button menu-toggle" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={21} /></button>
-          <div className="breadcrumb">SAHIL MEDICOS <span>/</span> {page}</div>
-          <div className="topbar-right"><span className="status-dot" /> Preview mode</div>
-        </header>
-
-        <div className="page-content">
-          <div className="page-heading">
-            <div><p className="eyebrow">MEDICAL RETAIL MANAGEMENT</p><h1>{page}</h1><p className="page-description">{descriptions[page]}</p></div>
-            <button className="primary-button" onClick={() => setNotice(`${page}: this screen is a starter preview. Database actions will be connected after setup.`)}><Plus size={17} /> Quick action</button>
-          </div>
-
-          {notice && <div className="notice"><AlertTriangle size={17} /><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss"><X size={16} /></button></div>}
-
-          {!import.meta.env.VITE_SUPABASE_URL && (
-            <div className="setup-notice"><Activity size={18} /><div><strong>Setup pending</strong><span>This is the starter interface. Supabase connection and live store data are not configured yet.</span></div></div>
-          )}
-
-          {page === 'Overview' ? <Overview onNavigate={openPage} /> : <Workspace page={page} onNotice={setNotice} />}
-          <footer>© 2026 DKC.MediSmart India <span>Starter interface · Not connected to live data</span></footer>
-        </div>
-      </main>
-    </div>
-  )
-}
-
-function Overview({ onNavigate }: { onNavigate: (page: Page) => void }) {
-  const stats = [
-    { label: "Today's Sales", value: '₹0.00', note: 'No bills recorded yet', icon: IndianRupee },
-    { label: 'Total Products', value: '0', note: 'Barcode and general medicines', icon: Package },
-    { label: 'Low Stock', value: '0', note: 'Items need attention', icon: Activity },
-    { label: 'Near Expiry', value: '0', note: 'Check batch dates', icon: CalendarClock },
-  ]
-  return (
-    <>
-      <section className="stats-grid">
-        {stats.map(stat => {
-          const Icon = stat.icon
-          return <article className="stat-card" key={stat.label}><div className="stat-top"><span>{stat.label}</span><div className="stat-icon"><Icon size={18} /></div></div><strong>{stat.value}</strong><small>{stat.note}</small></article>
-        })}
-      </section>
-      <div className="dashboard-grid">
-        <section className="panel">
-          <div className="panel-heading"><div><h2>Quick actions</h2><p>Common store tasks</p></div></div>
-          <div className="quick-grid">
-            <QuickAction icon={ShoppingCart} title="New Bill" detail="Create customer bill" onClick={() => onNavigate('Billing')} />
-            <QuickAction icon={Package} title="Add Product" detail="Add medicine details" onClick={() => onNavigate('Products')} />
-            <QuickAction icon={ClipboardList} title="New Purchase" detail="Record stock purchase" onClick={() => onNavigate('Purchases')} />
-            <QuickAction icon={BarChart3} title="View Reports" detail="Check store summaries" onClick={() => onNavigate('Reports')} />
-          </div>
-        </section>
-        <section className="panel">
-          <div className="panel-heading"><div><h2>Store status</h2><p>Initial setup checklist</p></div></div>
-          <ul className="check-list">
-            <li><span className="check-mark">1</span><div><strong>Store profile</strong><small>SAHIL MEDICOS · Rawala Mandi</small></div><em>Added</em></li>
-            <li><span className="check-mark muted">2</span><div><strong>Connect database</strong><small>Supabase connection is pending</small></div><em className="pending">Pending</em></li>
-            <li><span className="check-mark muted">3</span><div><strong>Test billing and stock</strong><small>Test after database connection</small></div><em className="pending">Pending</em></li>
-          </ul>
-        </section>
-      </div>
-      <section className="panel bottom-panel">
-        <div className="panel-heading"><div><h2>Recent activity</h2><p>Latest store transactions</p></div></div>
-        <div className="empty-state"><FileText size={26} /><strong>No activity yet</strong><span>Live sales and purchase records will appear here after database setup.</span></div>
-      </section>
-    </>
-  )
-}
-
-function QuickAction({ icon: Icon, title, detail, onClick }: { icon: typeof ShoppingCart; title: string; detail: string; onClick: () => void }) {
-  return <button className="quick-action" onClick={onClick}><span className="quick-icon"><Icon size={19} /></span><span><strong>{title}</strong><small>{detail}</small></span><span className="quick-arrow">›</span></button>
-}
-
-function Workspace({ page, onNotice }: { page: Page; onNotice: (message: string) => void }) {
-  const labels: Record<Page, string[]> = {
-    Overview: [], Billing: ['Customer name', 'Mobile number', 'Medicine / barcode', 'Quantity'],
-    Inventory: ['Medicine', 'Batch number', 'Available quantity', 'Expiry date'],
-    Purchases: ['Supplier', 'Invoice number', 'Purchase date', 'Total amount'],
-    Products: ['Medicine name', 'Company', 'Barcode (optional)', 'MRP'],
-    Suppliers: ['Supplier name', 'Mobile number', 'Address', 'GSTIN (optional)'],
-    Customers: ['Customer name', 'Mobile number', 'Address'],
-    Expenses: ['Expense category', 'Description', 'Amount', 'Date'],
-    Reports: ['Sales summary', 'Purchase summary', 'Stock summary', 'Expiry summary'],
-    Settings: ['Store name', 'Owner name', 'Mobile number', 'City'],
-  }
-  return (
-    <section className="panel workspace-panel">
-      <div className="panel-heading"><div><h2>{page} workspace</h2><p>Starter layout for the next development step</p></div><span className="preview-tag">PREVIEW</span></div>
-      <div className="field-preview-grid">
-        {labels[page].map(label => <label className="field-preview" key={label}><span>{label}</span><input placeholder={`${label} will appear here`} disabled /></label>)}
-      </div>
-      <div className="workspace-footer"><span><AlertTriangle size={16} /> Live save is not connected yet.</span><button className="secondary-button" onClick={() => onNotice(`${page} module is a visual starter only. We will connect its database functions next.`)}>What comes next?</button></div>
-    </section>
-  )
-}
-
-export default App
