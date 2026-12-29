@@ -28,7 +28,7 @@ function HospitalDashboard({rows}:{rows:RecordRow[]}) {
  const billedToday=[...opd,...ipd].reduce((s,r)=>s+num(r.total_amount),0);
  const collected=rows.reduce((s,r)=>s+num(r.paid_amount),0);
  const due=rows.reduce((s,r)=>s+num(r.balance_amount),0);
- const uniquePatients=new Set(rows.map(r=>r.patient_id)).size;
+ const uniquePatients=new Set(rows.map(r=>r.patient.patient_name.trim().toLocaleLowerCase('hi-IN').replace(/\\s+/g,' '))).size;
  const tile=(label:string,value:string,detail:string)=><div style={{background:'#fff',border:'1px solid #dce7e9',borderRadius:12,padding:16,minWidth:0}}><div style={{fontSize:13,color:'#60777b'}}>{label}</div><div style={{fontSize:25,fontWeight:800,margin:'8px 0',color:'#123b46'}}>{value}</div><div style={{fontSize:12,color:'#71858a'}}>{detail}</div></div>;
  return <section style={{display:'grid',gap:14}}>
   <div style={{...styles.card,margin:0}}><h2 style={{marginTop:0}}>आज का अस्पताल सारांश</h2><p style={{color:'#60777b',marginBottom:0}}>तारीख: {date} · मरीजों और भुगतान का ऑनलाइन रिकॉर्ड</p></div>
