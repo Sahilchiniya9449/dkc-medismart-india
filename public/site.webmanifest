@@ -1,0 +1,17 @@
+{
+  "name": "Thareja Hospital",
+  "short_name": "Thareja",
+  "start_url": "/dkc-medismart-india/?page=hospital",
+  "scope": "/dkc-medismart-india/",
+  "display": "standalone",
+  "background_color": "#123b46",
+  "theme_color": "#123b46",
+  "icons": [
+    {
+      "src": "/dkc-medismart-india/thareja-icon.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
