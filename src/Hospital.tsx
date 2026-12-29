@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
 import HospitalStaff from './HospitalStaff';
+import { HospitalLab, HospitalDischarge } from './HospitalExtras';
 
 type Patient = { id:string; patient_name:string; age:string|null; gender:string|null; mobile:string|null; address:string|null };
 type Visit = {
@@ -47,7 +48,7 @@ function HospitalDashboard({rows}:{rows:RecordRow[]}) {
 
 export default function Hospital(){
  const [session,setSession]=useState<any>(null),[role,setRole]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const [tab,setTab]=useState<'DASHBOARD'|'OPD'|'IPD'|'RECORDS'|'STAFF'>('DASHBOARD'),[rows,setRows]=useState<RecordRow[]>([]),[editing,setEditing]=useState<string|null>(null);
+ const [tab,setTab]=useState<'DASHBOARD'|'OPD'|'IPD'|'RECORDS'|'STAFF'|'LAB'|'DISCHARGE'>('DASHBOARD'),[rows,setRows]=useState<RecordRow[]>([]),[editing,setEditing]=useState<string|null>(null);
  const [name,setName]=useState(''),[age,setAge]=useState(''),[gender,setGender]=useState('लड़का'),[mobile,setMobile]=useState(''),[address,setAddress]=useState('');
  const [doctor,setDoctor]=useState('Dr. Manisha Chaudhary'),[visitDate,setVisitDate]=useState(today()),[visitNo,setVisitNo]=useState(''),[fee,setFee]=useState('200'),[weight,setWeight]=useState(''),[temperature,setTemperature]=useState(''),[bp,setBp]=useState(''),[pulse,setPulse]=useState(''),[nextVisit,setNextVisit]=useState(''),[diagnosis,setDiagnosis]=useState(''),[prescription,setPrescription]=useState('');
  const [admit,setAdmit]=useState(today()),[discharge,setDischarge]=useState(''),[bed,setBed]=useState(''),[bedRate,setBedRate]=useState('1000'),[warmerRate,setWarmerRate]=useState('0'),[photoRate,setPhotoRate]=useState('0'),[fileCharge,setFileCharge]=useState('0'),[doctorCharge,setDoctorCharge]=useState('0'),[medicineCharge,setMedicineCharge]=useState('0'),[testCharge,setTestCharge]=useState('0'),[otherCharge,setOtherCharge]=useState('0'),[discount,setDiscount]=useState('0'),[advance,setAdvance]=useState('0'),[note,setNote]=useState('');
@@ -79,9 +80,11 @@ export default function Hospital(){
  if(!session)return <div style={styles.page}><div style={{...styles.card,maxWidth:420,margin:'8vh auto'}}><h1>Thareja Hospital</h1><p>अधिकृत अस्पताल लॉगिन</p><form onSubmit={signIn} style={{display:'grid',gap:12}}><label style={styles.field}>ईमेल<input style={styles.input} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label><label style={styles.field}>पासवर्ड<input style={styles.input} type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label><button style={styles.button} disabled={busy}>{busy?'जाँच हो रही है…':'लॉगिन'}</button></form>{error&&<p role="alert">{error}</p>}<p style={{fontSize:12,color:'#647b81'}}>सिर्फ़ अधिकृत अस्पताल सदस्य लॉगिन कर सकते हैं। नया खाता यहाँ नहीं बनाया जा सकता।</p><a href="/dkc-medismart-india/">मुख्य MediSmart पर वापस जाएँ</a></div></div>;
  if(!role)return <div style={styles.page}><div style={styles.card}><h2>अस्पताल की अनुमति जाँची जा रही है…</h2>{error&&<p>{error}</p>}<button style={styles.button} onClick={signOut}>लॉगआउट</button></div></div>;
  if(tab==='STAFF') return <HospitalStaff onBack={()=>setTab('OPD')} />;
+ if(tab==='LAB') return <div style={styles.page}><HospitalLab rows={rows} userId={session.user.id} onBack={()=>setTab('RECORDS')} onRefresh={loadRows}/></div>;
+ if(tab==='DISCHARGE') return <div style={styles.page}><HospitalDischarge rows={rows} onBack={()=>setTab('RECORDS')} onRefresh={loadRows}/></div>;
  const isIpd=tab==='IPD';
  return <div style={styles.page}><header style={{...styles.card,background:'#123b46',color:'#fff',display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}><div><h1 style={{margin:'0 0 5px'}}>THAREJA CHILD & GENERAL HOSPITAL</h1><span>OPD / IPD · सुरक्षित ऑनलाइन रिकॉर्ड</span></div><div>{role.toUpperCase()} <button style={{...styles.button,background:'#fff',color:'#123b46',marginLeft:8}} onClick={signOut}>लॉगआउट</button></div></header>
- <nav style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>{(['DASHBOARD','OPD','IPD','RECORDS','STAFF'] as const).map(t=><button key={t} style={{...styles.button,background:tab===t?'#176b75':'#e3edef',color:tab===t?'#fff':'#18323b'}} onClick={()=>{setTab(t);reset()}}>{t==='DASHBOARD'?'डैशबोर्ड':t==='RECORDS'?'रिकॉर्ड / रिपोर्ट':t==='STAFF'?'स्टाफ / सैलरी':t==='OPD'?'OPD पर्ची':'IPD / भर्ती'}</button>)}</nav>
+ <nav style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>{(['DASHBOARD','OPD','IPD','RECORDS','LAB','DISCHARGE','STAFF'] as const).map(t=><button key={t} style={{...styles.button,background:tab===t?'#176b75':'#e3edef',color:tab===t?'#fff':'#18323b'}} onClick={()=>{setTab(t);reset()}}>{t==='DASHBOARD'?'डैशबोर्ड':t==='RECORDS'?'रिकॉर्ड / रिपोर्ट':t==='STAFF'?'स्टाफ / सैलरी':t==='LAB'?'लैब टेस्ट / रिपोर्ट':t==='DISCHARGE'?'डिस्चार्ज सारांश':t==='OPD'?'OPD पर्ची':'IPD / भर्ती'}</button>)}</nav>
  {tab==='DASHBOARD'?<HospitalDashboard rows={rows}/>:<>
  {tab!=='RECORDS'&&<form onSubmit={save} style={styles.card}><h2>{editing?'रिकॉर्ड सुधारें':isIpd?'नई IPD भर्ती':'नई OPD एंट्री'}</h2><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12}}>
  {([[name,setName,'मरीज का नाम','text'],[age,setAge,'उम्र','text'],[mobile,setMobile,'मोबाइल','tel']] as any[]).map(([v,s,l,t])=><label key={l} style={styles.field}>{l}<input style={styles.input} type={t} value={v} onChange={e=>s(e.target.value)}/></label>)}
