@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
-type VisitRow = { id:string; patient_id:string; visit_no:string|null; visit_type:'OPD'|'IPD'; admission_date:string|null; discharge_date:string|null; patient:{patient_name:string} };
+type VisitRow = { id:string; patient_id:string; visit_no:string|null; visit_type:'OPD'|'IPD'; admission_date:string|null; discharge_date:string|null; note?:string|null; patient:{patient_name:string} };
 const styles={card:{background:'#fff',border:'1px solid #dce7e9',borderRadius:12,padding:16,marginBottom:14} as const,field:{display:'flex',flexDirection:'column' as const,gap:5,fontSize:13,fontWeight:600 as const},input:{padding:10,border:'1px solid #cbdadd',borderRadius:8,font:'inherit',minWidth:0,width:'100%'} as const,button:{border:0,borderRadius:8,padding:'10px 14px',background:'#176b75',color:'#fff',fontWeight:700,cursor:'pointer'} as const};
 const money=(n:number)=>'₹'+(Number(n)||0).toLocaleString('en-IN');
 
