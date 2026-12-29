@@ -11,7 +11,7 @@ const money=(v:number)=>'₹'+(Number(v)||0).toLocaleString('en-IN',{maximumFrac
 const input:React.CSSProperties={padding:10,border:'1px solid #cbdadd',borderRadius:8,font:'inherit',minWidth:0,width:'100%',boxSizing:'border-box'};
 const label:React.CSSProperties={display:'grid',gap:5,fontSize:13,fontWeight:600};
 const btn:React.CSSProperties={border:0,borderRadius:8,padding:'10px 14px',background:'#176b75',color:'#fff',fontWeight:700,cursor:'pointer'};
-export default function HospitalStaff(){
+export default function HospitalStaff({onBack}:{onBack:()=>void}){
  const [staff,setStaff]=useState<Staff[]>([]),[salaries,setSalaries]=useState<Salary[]>([]),[payments,setPayments]=useState<Payment[]>([]),[leaves,setLeaves]=useState<Leave[]>([]);
  const [tab,setTab]=useState<'staff'|'salary'|'leave'>('staff'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [id,setId]=useState(''),[name,setName]=useState(''),[code,setCode]=useState(''),[designation,setDesignation]=useState(''),[kind,setKind]=useState('employee'),[mobile,setMobile]=useState(''),[alt,setAlt]=useState(''),[joining,setJoining]=useState(today()),[salary,setSalary]=useState(''),[address,setAddress]=useState('');
